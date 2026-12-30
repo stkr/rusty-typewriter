@@ -215,12 +215,33 @@ th, td {
 }
 
 pre:has(code) {
+  position: relative;
   display: grid;
   overflow-x: auto;
   padding: .8rem;
   border-radius: .3rem;
   color: var(--code-text-color);
   background-color: var(--code-background-color) !important;
+}
+
+.code-copy-button {
+  position: absolute;
+  top: .45rem;
+  right: .5rem;
+  padding: .2rem .45rem;
+  border: 1px solid currentColor;
+  border-radius: .25rem;
+  color: var(--code-text-color);
+  background: transparent;
+  font: inherit;
+  font-size: .75rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.code-copy-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 :not(pre) > code {

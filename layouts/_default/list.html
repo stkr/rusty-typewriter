@@ -1,19 +1,32 @@
 {{- define "main" -}}
   {{- $title := partial "title.html" . }}
   {{- $i18nTaxonomy := printf "taxonomies.%s" (lower $title) }}
-  <h1>{{- i18n (lower $i18nTaxonomy) | default $title -}}</h1>
+  {{- $heading := i18n (lower $i18nTaxonomy) | default $title -}}
+  {{- if (eq .Kind "term") -}}
+    {{- $heading = lower $heading -}}
+  {{- end -}}
+  <h1>{{- $heading -}}</h1>
   {{- .Content -}}
-  {{- $pages := (.Paginate (.Pages.GroupByDate "2006") site.Params.rtwt.countPageItems) -}}
-  {{- range $pages.PageGroups -}}
-    <div class="list-group-key">{{- .Key -}}</div>
-    {{- range .Pages -}}
+  {{- if (eq .Kind "taxonomy") -}}
+    {{- $terms := .Paginate (.Pages.ByTitle) site.Params.rtwt.countPageItems -}}
+    {{- range $terms.Pages -}}
       <div class="list-group-heading">
-        <a href="{{- .RelPermalink -}}">{{- partial "title.html" . -}}</a>
-        <time class="dim" style="float: right;" datetime="2023-05-02T00:00:00Z">
-          {{- dateFormat (or .Site.Params.dateFormat "Jan 2") .Date -}}
-        </time>
+        <a href="{{- .RelPermalink -}}">{{- .LinkTitle | lower -}}</a>
       </div>
-      <div class="list-group-summary content-font">{{- partial "components/summary.html" . -}}</div>
+    {{- end -}}
+  {{- else -}}
+    {{- $pages := (.Paginate (.Pages.GroupByDate "2006") site.Params.rtwt.countPageItems) -}}
+    {{- range $pages.PageGroups -}}
+      <div class="list-group-key">{{- .Key -}}</div>
+      {{- range .Pages -}}
+        <div class="list-group-heading">
+          <a href="{{- .RelPermalink -}}">{{- partial "title.html" . -}}</a>
+          <time class="dim" style="float: right;" datetime="2023-05-02T00:00:00Z">
+            {{- dateFormat (or .Site.Params.dateFormat "Jan 2") .Date -}}
+          </time>
+        </div>
+        <div class="list-group-summary content-font">{{- partial "components/summary.html" . -}}</div>
+      {{- end -}}
     {{- end -}}
   {{- end -}}
   {{ template "_internal/pagination.html" . }}
